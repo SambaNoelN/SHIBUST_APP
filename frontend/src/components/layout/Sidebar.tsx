@@ -18,7 +18,7 @@ export default function Sidebar() {
         <div className="brand-logo">S</div>
         <div>
           <h2>SHIBUST</h2>
-          <span>University System</span>
+          <span>Management System</span>
         </div>
       </div>
 

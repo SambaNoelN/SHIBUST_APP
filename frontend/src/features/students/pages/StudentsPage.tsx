@@ -1,18 +1,65 @@
+
 import { useMemo, useState } from 'react';
 
 import Sidebar from '../../../components/layout/Sidebar';
 import Topbar from '../../../components/layout/Topbar';
 
 import StudentTable from '../components/StudentTable';
+import StudentRegistrationForm from '../components/StudentRegistrationForm';
+
 import { students } from '../services/student.mock';
+import type { Student } from '../types/student.types';
+
+interface StudentRegistrationData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  gender: 'male' | 'female';
+  department: string;
+  programme: string;
+  level: 'Level 100' | 'Level 200' | 'Level 300' | 'Level 400';
+  admissionYear: number;
+}
 
 export default function StudentsPage() {
+  // State declarations must be inside the component.
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('all');
   const [level, setLevel] = useState('all');
+  const [showRegistration, setShowRegistration] = useState(false);
+  const [studentList, setStudentList] = useState<Student[]>(students);
+
+  const handleStudentRegistration = (data: StudentRegistrationData) => {
+  const newStudent: Student = {
+    id: crypto.randomUUID(),
+    matricule: `TEMP-${Date.now()}`,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    phone: data.phone,
+    dateOfBirth: data.dateOfBirth,
+    gender: data.gender,
+    department: data.department,
+    programme: data.programme,
+    level: data.level,
+    status: 'active',
+    admissionYear: data.admissionYear,
+  };
+
+  setStudentList((previousStudents) => [
+    newStudent,
+    ...previousStudents,
+  ]);
+
+  setShowRegistration(false);
+
+  alert('Student added successfully!');
+};
 
   const filteredStudents = useMemo(() => {
-    return students.filter((student) => {
+    return studentList.filter((student) => {
       const fullName = `${student.firstName} ${student.lastName}`;
 
       const matchesSearch =
@@ -26,7 +73,7 @@ export default function StudentsPage() {
 
       return matchesSearch && matchesDepartment && matchesLevel;
     });
-  }, [search, department, level]);
+  }, [studentList, search, department, level]);
 
   return (
     <div className="dashboard-layout">
@@ -42,7 +89,10 @@ export default function StudentsPage() {
               <p>Manage student records and academic information.</p>
             </div>
 
-            <button className="primary-button">
+            <button id="#addstudent"
+              className="primary-button"
+              onClick={() => setShowRegistration(true)}
+            >
               + Register Student
             </button>
           </section>
@@ -50,20 +100,20 @@ export default function StudentsPage() {
           <section className="student-summary">
             <div>
               <span>Total Records</span>
-              <strong>{students.length}</strong>
+              <strong>{studentList.length}</strong>
             </div>
 
             <div>
               <span>Active Students</span>
               <strong>
-                {students.filter((student) => student.status === 'active').length}
+                {studentList.filter((student) => student.status === 'active').length}
               </strong>
             </div>
 
             <div>
               <span>Graduated</span>
               <strong>
-                {students.filter((student) => student.status === 'graduated').length}
+                {studentList.filter((student) => student.status === 'graduated').length}
               </strong>
             </div>
           </section>
@@ -84,7 +134,9 @@ export default function StudentsPage() {
                 <option value="all">All Departments</option>
                 <option value="Software Engineering">Software Engineering</option>
                 <option value="Computer Science">Computer Science</option>
-                <option value="Business Administration">Business Administration</option>
+                <option value="Business Administration">
+                  Business Administration
+                </option>
               </select>
 
               <select
@@ -102,9 +154,23 @@ export default function StudentsPage() {
             <StudentTable students={filteredStudents} />
 
             <div className="table-footer">
-              Showing {filteredStudents.length} of {students.length} students
+              Showing {filteredStudents.length} of {studentList.length} students
             </div>
           </section>
+
+          {showRegistration && (
+            <section className="student-panel registration-panel">
+              <div className="panel-heading">
+                <h3>Register New Student</h3>
+                <span>Enter the student's information below.</span>
+              </div>
+
+              <StudentRegistrationForm
+                onCancel={() => setShowRegistration(false)}
+                onSubmit={handleStudentRegistration}
+              />
+            </section>
+          )}
         </div>
       </main>
     </div>

@@ -7,6 +7,8 @@ export interface Student {
   lastName: string;
   email: string;
   phone: string;
+  dateOfBirth: string;
+  gender?: 'male' | 'female';
   department: string;
   programme: string;
   level: string;

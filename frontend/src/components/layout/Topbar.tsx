@@ -3,7 +3,7 @@ export default function Topbar() {
   return (
     <header className="topbar">
       <div>
-        <p className="topbar-label">UNIVERSITY MANAGEMENT</p>
+        <p className="topbar-label">SHIBUST MANAGEMENT</p>
         <h2>Overview</h2>
       </div>
 

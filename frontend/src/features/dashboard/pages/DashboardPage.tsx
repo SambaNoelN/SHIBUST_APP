@@ -43,7 +43,7 @@ export default function DashboardPage() {
           <section className="welcome-section">
             <div>
               <h1>Welcome back, Administrator</h1>
-              <p>Here is an overview of your university activities.</p>
+              <p>Here is an overview of SHIBUST activities.</p>
             </div>
 
             <span className="academic-badge">2026 / 2027 Academic Year</span>
