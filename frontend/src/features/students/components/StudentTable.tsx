@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { Student } from '../types/student.types';
 
 interface StudentTableProps {
@@ -46,7 +47,13 @@ export default function StudentTable({ students }: StudentTableProps) {
                 </span>
               </td>
               <td>
-                <button className="view-button">View</button>
+                <Link
+                  className="view-button"
+                  to={`/students/${student.id}`}
+                  aria-label={`View profile for ${student.firstName} ${student.lastName}`}
+                >
+                  View
+                </Link>
               </td>
             </tr>
           ))}

@@ -1,16 +1,18 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 
 import Sidebar from '../../../components/layout/Sidebar';
 import Topbar from '../../../components/layout/Topbar';
 
 import StudentTable from '../components/StudentTable';
 import StudentRegistrationForm from '../components/StudentRegistrationForm';
-
-import { students } from '../services/student.mock';
 import type { Student } from '../types/student.types';
+import api from '../../../services/api';
+import { useAuth } from '../../auth/AuthContext';
 
 interface StudentRegistrationData {
+  matricule: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -23,40 +25,102 @@ interface StudentRegistrationData {
   admissionYear: number;
 }
 
+interface RegistrationResponse {
+  message: string;
+  student: Student;
+  invitationSent: boolean;
+  invitationMessage: string;
+  activationUrl?: string;
+}
+
 export default function StudentsPage() {
-  // State declarations must be inside the component.
+  const { user } = useAuth();
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('all');
   const [level, setLevel] = useState('all');
   const [showRegistration, setShowRegistration] = useState(false);
-  const [studentList, setStudentList] = useState<Student[]>(students);
+  const [studentList, setStudentList] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [pageError, setPageError] = useState('');
+  const [formError, setFormError] = useState('');
+  const [invitation, setInvitation] =
+    useState<RegistrationResponse | null>(null);
+  const [resending, setResending] = useState(false);
+  const canManage = ['SUPER_ADMIN', 'ADMIN', 'REGISTRAR'].includes(
+    user?.role ?? '',
+  );
 
-  const handleStudentRegistration = (data: StudentRegistrationData) => {
-  const newStudent: Student = {
-    id: crypto.randomUUID(),
-    matricule: `TEMP-${Date.now()}`,
-    firstName: data.firstName,
-    lastName: data.lastName,
-    email: data.email,
-    phone: data.phone,
-    dateOfBirth: data.dateOfBirth,
-    gender: data.gender,
-    department: data.department,
-    programme: data.programme,
-    level: data.level,
-    status: 'active',
-    admissionYear: data.admissionYear,
+  const loadStudents = () => {
+    api
+      .get<{ students: Student[] }>('/students')
+      .then((response) => setStudentList(response.data.students))
+      .catch(() => setPageError('Unable to load student records'))
+      .finally(() => setLoading(false));
   };
 
-  setStudentList((previousStudents) => [
-    newStudent,
-    ...previousStudents,
-  ]);
+  useEffect(() => {
+    if (canManage) loadStudents();
+  }, [canManage]);
 
-  setShowRegistration(false);
+  const handleStudentRegistration = async (
+    data: StudentRegistrationData,
+  ) => {
+    setFormError('');
+    setInvitation(null);
+    try {
+      const response = await api.post<RegistrationResponse>(
+        '/admin/students',
+        {
+          ...data,
+          gender: data.gender.toUpperCase(),
+          level: data.level.toUpperCase().replace(' ', '_'),
+        },
+      );
+      setInvitation(response.data);
+      setShowRegistration(false);
+      setStudentList((previousStudents) => [
+        response.data.student,
+        ...previousStudents.filter(
+          (student) => student.id !== response.data.student.id,
+        ),
+      ]);
+    } catch (error: unknown) {
+      const responseError = error as {
+        response?: { data?: { message?: string | string[] } };
+      };
+      const message = responseError.response?.data?.message;
+      setFormError(
+        Array.isArray(message)
+          ? message.join(', ')
+          : message ?? 'Unable to register student',
+      );
+    }
+  };
 
-  alert('Student added successfully!');
-};
+  const resendInvitation = async () => {
+    if (!invitation) return;
+    setResending(true);
+    setFormError('');
+    try {
+      const response = await api.post<RegistrationResponse>(
+        `/admin/students/${invitation.student.id}/activation`,
+      );
+      setInvitation(response.data);
+    } catch {
+      setFormError('Unable to resend the activation invitation');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const copyActivationLink = async () => {
+    if (!invitation?.activationUrl) return;
+    try {
+      await navigator.clipboard.writeText(invitation.activationUrl);
+    } catch {
+      setFormError('Could not copy the link. Select and copy it manually.');
+    }
+  };
 
   const filteredStudents = useMemo(() => {
     return studentList.filter((student) => {
@@ -69,11 +133,18 @@ export default function StudentsPage() {
       const matchesDepartment =
         department === 'all' || student.department === department;
 
-      const matchesLevel = level === 'all' || student.level === level;
+      const matchesLevel =
+        level === 'all' ||
+        student.level === level ||
+        student.level === level.toUpperCase().replace(' ', '_');
 
       return matchesSearch && matchesDepartment && matchesLevel;
     });
   }, [studentList, search, department, level]);
+
+  if (!canManage) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="dashboard-layout">
@@ -96,6 +167,58 @@ export default function StudentsPage() {
               + Register Student
             </button>
           </section>
+
+          {invitation && (
+            <section className="student-panel invitation-panel" role="status">
+              <div>
+                <h3>
+                  {invitation.invitationSent
+                    ? 'Student registered and invited'
+                    : 'Student registered'}
+                </h3>
+                <p>{invitation.invitationMessage}</p>
+                <strong>
+                  {invitation.student.firstName} {invitation.student.lastName}
+                  {' · '}
+                  {invitation.student.matricule}
+                </strong>
+              </div>
+              {invitation.activationUrl ? (
+                <div className="invitation-link">
+                  <input
+                    aria-label="Student activation link"
+                    readOnly
+                    value={invitation.activationUrl}
+                  />
+                  <button
+                    type="button"
+                    className="cancel-button"
+                    onClick={copyActivationLink}
+                  >
+                    Copy link
+                  </button>
+                  <Link to={invitation.activationUrl} target="_blank">
+                    Open activation page
+                  </Link>
+                </div>
+              ) : !invitation.invitationSent ? (
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={resendInvitation}
+                  disabled={resending}
+                >
+                  {resending ? 'Sending...' : 'Resend activation'}
+                </button>
+              ) : null}
+            </section>
+          )}
+
+          {formError && (
+            <div className="login-error" role="alert">
+              {formError}
+            </div>
+          )}
 
           <section className="student-summary">
             <div>
@@ -151,7 +274,15 @@ export default function StudentsPage() {
               </select>
             </div>
 
-            <StudentTable students={filteredStudents} />
+            {loading ? (
+              <div className="empty-state">
+                <strong>Loading student records...</strong>
+              </div>
+            ) : pageError ? (
+              <div className="login-error" role="alert">{pageError}</div>
+            ) : (
+              <StudentTable students={filteredStudents} />
+            )}
 
             <div className="table-footer">
               Showing {filteredStudents.length} of {studentList.length} students

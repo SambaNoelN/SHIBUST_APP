@@ -19,6 +19,40 @@ interface ExaminationRecord {
   rejectionReason: string | null;
 }
 
+interface ExaminationStudent {
+  id: string;
+  matricule: string;
+  firstName: string;
+  lastName: string;
+  department: string;
+  programme: string;
+  level: string;
+}
+
+interface PersistedMark {
+  studentId: string;
+  assessmentScore: number;
+  examinationScore: number;
+}
+
+interface MarkInput {
+  assessmentScore: string;
+  examinationScore: string;
+}
+
+type AcademicLevel =
+  | 'LEVEL_100'
+  | 'LEVEL_200'
+  | 'LEVEL_300'
+  | 'LEVEL_400';
+
+const academicLevels: AcademicLevel[] = [
+  'LEVEL_100',
+  'LEVEL_200',
+  'LEVEL_300',
+  'LEVEL_400',
+];
+
 export default function ExaminationsPage() {
   const { user } = useAuth();
   const [examinations, setExaminations] = useState<
@@ -28,7 +62,12 @@ export default function ExaminationsPage() {
   const [error, setError] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const [selectedId, setSelectedId] = useState('');
-  const [marksText, setMarksText] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState('');
+  const [levelStudents, setLevelStudents] = useState<
+    ExaminationStudent[]
+  >([]);
+  const [marks, setMarks] = useState<Record<string, MarkInput>>({});
+  const [marksLoading, setMarksLoading] = useState(false);
   const [actionError, setActionError] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -44,7 +83,6 @@ export default function ExaminationsPage() {
   });
 
   const loadExaminations = () => {
-    setLoading(true);
     api
       .get<{ examinations: ExaminationRecord[] }>('/examinations')
       .then((response) =>
@@ -58,7 +96,23 @@ export default function ExaminationsPage() {
     loadExaminations();
   }, []);
 
-  const canManage = user?.role !== 'STUDENT';
+  const canCreate = [
+    'SUPER_ADMIN',
+    'ADMIN',
+    'REGISTRAR',
+    'LECTURER',
+  ].includes(user?.role ?? '');
+  const canEnterMarks = [
+    'SUPER_ADMIN',
+    'ADMIN',
+    'LECTURER',
+  ].includes(user?.role ?? '');
+  const canReviewMarks = [
+    'SUPER_ADMIN',
+    'ADMIN',
+    'HOD',
+  ].includes(user?.role ?? '');
+  const canActOnExaminations = canEnterMarks || canReviewMarks;
 
   const createExamination = async (
     event: FormEvent,
@@ -90,34 +144,111 @@ export default function ExaminationsPage() {
     }
   };
 
-  const enterMarks = async (event: FormEvent) => {
+  const openMarks = async (id: string) => {
+    setSelectedId(id);
+    setSelectedLevel('');
+    setLevelStudents([]);
+    setMarks({});
+    setActionError('');
+    setMarksLoading(true);
+    try {
+      const response = await api.get<{ marks: PersistedMark[] }>(
+        `/examinations/${id}/marks`,
+      );
+      setMarks(
+        Object.fromEntries(
+          response.data.marks.map((mark) => [
+            mark.studentId,
+            {
+              assessmentScore: `${mark.assessmentScore}`,
+              examinationScore: `${mark.examinationScore}`,
+            },
+          ]),
+        ),
+      );
+    } catch {
+      setActionError('Unable to load previously entered marks');
+      setSelectedId('');
+    } finally {
+      setMarksLoading(false);
+    }
+  };
+
+  const loadLevelStudents = async (level: string) => {
+    setSelectedLevel(level);
+    setLevelStudents([]);
+    setActionError('');
+    if (!selectedId || !level) return;
+
+    setMarksLoading(true);
+    try {
+      const response = await api.get<{
+        students: ExaminationStudent[];
+      }>(`/examinations/${selectedId}/students`, {
+        params: { level },
+      });
+      setLevelStudents(response.data.students);
+    } catch {
+      setActionError('Unable to load students for this level');
+    } finally {
+      setMarksLoading(false);
+    }
+  };
+
+  const updateMark = (
+    studentId: string,
+    field: keyof MarkInput,
+    value: string,
+  ) => {
+    setMarks((current) => ({
+      ...current,
+      [studentId]: {
+        assessmentScore: current[studentId]?.assessmentScore ?? '',
+        examinationScore: current[studentId]?.examinationScore ?? '',
+        [field]: value,
+      },
+    }));
+  };
+
+  const enterMarks = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setActionLoading(true);
     setActionError('');
     try {
-      const marks = marksText
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => {
-          const [studentId, assessmentScore, examinationScore, comment] =
-            line.split('|').map((value) => value.trim());
-          return {
-            studentId,
-            assessmentScore: Number(assessmentScore),
-            examinationScore: Number(examinationScore),
-            comment: comment || undefined,
-          };
-        });
+      const markEntries = levelStudents.map((student) => {
+        const studentMarks = marks[student.id];
+        return {
+          studentId: student.id,
+          assessmentScore: Number(studentMarks?.assessmentScore),
+          examinationScore: Number(studentMarks?.examinationScore),
+        };
+      });
+      if (
+        markEntries.some(
+          (mark) =>
+            !Number.isFinite(mark.assessmentScore) ||
+            !Number.isFinite(mark.examinationScore) ||
+            mark.assessmentScore < 0 ||
+            mark.assessmentScore > 100 ||
+            mark.examinationScore < 0 ||
+            mark.examinationScore > 100,
+        )
+      ) {
+        setActionError('Enter CA and examination marks from 0 to 100 for every student.');
+        return;
+      }
 
-      await api.post(`/examinations/${selectedId}/marks`, { marks });
+      await api.post(`/examinations/${selectedId}/marks`, {
+        level: selectedLevel,
+        marks: markEntries,
+      });
       setSelectedId('');
-      setMarksText('');
+      setSelectedLevel('');
+      setLevelStudents([]);
+      setMarks({});
       loadExaminations();
     } catch {
-      setActionError(
-        'Unable to save marks. Use one line: studentId|assessment|exam|comment',
-      );
+      setActionError('Unable to save marks for this level');
     } finally {
       setActionLoading(false);
     }
@@ -168,7 +299,7 @@ export default function ExaminationsPage() {
                 examination marks.
               </p>
             </div>
-            {canManage && (
+            {canCreate && (
               <button
                 className="primary-button"
                 onClick={() => setShowCreate((value) => !value)}
@@ -226,38 +357,154 @@ export default function ExaminationsPage() {
             </section>
           )}
 
-          {selectedId && (
+          {selectedId && canEnterMarks && (
             <section className="student-panel" style={{ marginBottom: 22 }}>
               <form onSubmit={enterMarks}>
                 <div className="panel-heading">
                   <h3>Enter Examination Marks</h3>
                   <span>
-                    One entry per line: studentId|assessment|exam|comment
+                    {examinations.find(
+                      (examination) => examination.id === selectedId,
+                    )?.courseCode ?? 'Examination'}{' '}
+                    · marks remain a draft until submitted
                   </span>
                 </div>
-                <div className="form-field" style={{ margin: '18px 0' }}>
-                  <textarea
-                    rows={8}
-                    value={marksText}
-                    onChange={(event) => setMarksText(event.target.value)}
-                    style={{ width: '100%', padding: 12 }}
+
+                <div className="form-field level-filter-field">
+                  <label htmlFor="examination-level">
+                    Filter students by level
+                  </label>
+                  <select
+                    id="examination-level"
+                    value={selectedLevel}
+                    onChange={(event) =>
+                      void loadLevelStudents(event.target.value)
+                    }
+                    disabled={marksLoading || actionLoading}
                     required
-                  />
+                  >
+                    <option value="">Select a level</option>
+                    {academicLevels.map((level) => (
+                      <option key={level} value={level}>
+                        {level.replace('LEVEL_', 'Level ')}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <div className="form-actions">
+
+                {marksLoading ? (
+                  <div className="empty-state">
+                    <strong>Loading students and marks...</strong>
+                  </div>
+                ) : !selectedLevel ? (
+                  <div className="empty-state">
+                    <p>Select a level to show its currently enrolled students.</p>
+                  </div>
+                ) : levelStudents.length === 0 ? (
+                  <div className="empty-state">
+                    <strong>No currently enrolled students at this level</strong>
+                  </div>
+                ) : (
+                  <>
+                    <p className="marks-entry-note">
+                      Enter both scores for every student. Scores must be from
+                      0 to 100. Saving keeps this examination in draft.
+                    </p>
+                    <div className="table-wrapper">
+                      <table className="student-table marks-entry-table">
+                        <thead>
+                          <tr>
+                            <th>Student</th>
+                            <th>Matricule</th>
+                            <th>CA Mark</th>
+                            <th>Examination Mark</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {levelStudents.map((student) => (
+                            <tr key={student.id}>
+                              <td>
+                                <strong>
+                                  {student.firstName} {student.lastName}
+                                </strong>
+                                <span className="student-email">
+                                  {student.department} · {student.programme}
+                                </span>
+                              </td>
+                              <td>{student.matricule}</td>
+                              <td>
+                                <input
+                                  className="mark-score-input"
+                                  aria-label={`CA mark for ${student.firstName} ${student.lastName}`}
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="0.01"
+                                  required
+                                  value={
+                                    marks[student.id]?.assessmentScore ?? ''
+                                  }
+                                  onChange={(event) =>
+                                    updateMark(
+                                      student.id,
+                                      'assessmentScore',
+                                      event.target.value,
+                                    )
+                                  }
+                                />
+                              </td>
+                              <td>
+                                <input
+                                  className="mark-score-input"
+                                  aria-label={`Examination mark for ${student.firstName} ${student.lastName}`}
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="0.01"
+                                  required
+                                  value={
+                                    marks[student.id]?.examinationScore ?? ''
+                                  }
+                                  onChange={(event) =>
+                                    updateMark(
+                                      student.id,
+                                      'examinationScore',
+                                      event.target.value,
+                                    )
+                                  }
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+
+                <div className="form-actions marks-form-actions">
                   <button
                     type="button"
                     className="cancel-button"
-                    onClick={() => setSelectedId('')}
+                    onClick={() => {
+                      setSelectedId('');
+                      setSelectedLevel('');
+                      setLevelStudents([]);
+                      setMarks({});
+                    }}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     className="primary-button"
-                    disabled={actionLoading}
+                    disabled={
+                      actionLoading ||
+                      marksLoading ||
+                      levelStudents.length === 0
+                    }
                   >
-                    Save Marks
+                    Save Draft Marks
                   </button>
                 </div>
               </form>
@@ -310,7 +557,7 @@ export default function ExaminationsPage() {
                       <th>Date</th>
                       <th>Marks</th>
                       <th>Status</th>
-                      {canManage && <th>Actions</th>}
+                      {canActOnExaminations && <th>Actions</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -347,19 +594,22 @@ export default function ExaminationsPage() {
                             {examination.status}
                           </span>
                         </td>
-                        {canManage && (
+                        {canActOnExaminations && (
                           <td>
-                            {examination.status === 'DRAFT' ||
-                            examination.status === 'REJECTED' ? (
+                            {canEnterMarks &&
+                            (examination.status === 'DRAFT' ||
+                              examination.status === 'REJECTED') ? (
                               <button
                                 className="cancel-button"
-                                onClick={() => setSelectedId(examination.id)}
+                                onClick={() => void openMarks(examination.id)}
+                                disabled={actionLoading || marksLoading}
                               >
                                 Marks
                               </button>
                             ) : null}
-                            {(examination.status === 'DRAFT' ||
-                              examination.status === 'REJECTED') &&
+                            {canEnterMarks &&
+                              (examination.status === 'DRAFT' ||
+                                examination.status === 'REJECTED') &&
                               examination.markCount > 0 && (
                                 <button
                                   className="primary-button"
@@ -372,7 +622,8 @@ export default function ExaminationsPage() {
                                   Submit
                                 </button>
                               )}
-                            {examination.status === 'SUBMITTED' && (
+                            {canReviewMarks &&
+                              examination.status === 'SUBMITTED' && (
                               <>
                                 <button
                                   className="primary-button"

@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 const studentSchema = z.object({
+  matricule: z.string().trim().min(2, 'Enter a matriculation number'),
   firstName: z.string().trim().min(2, 'First name must have at least 2 characters'),
   lastName: z.string().trim().min(2, 'Last name must have at least 2 characters'),
   email: z.string().trim().email('Enter a valid email address'),
@@ -20,7 +21,7 @@ type StudentFormData = z.output<typeof studentSchema>;
 
 interface StudentRegistrationFormProps {
   onCancel: () => void;
-  onSubmit: (data: StudentFormData) => void;
+  onSubmit: (data: StudentFormData) => Promise<void>;
 }
 
 export default function StudentRegistrationForm({
@@ -38,6 +39,7 @@ export default function StudentRegistrationForm({
 >({
   resolver: zodResolver(studentSchema),
     defaultValues: {
+      matricule: '',
       firstName: '',
       lastName: '',
       email: '',
@@ -55,6 +57,12 @@ export default function StudentRegistrationForm({
         <h3>Personal Information</h3>
 
         <div className="form-grid">
+          <div className="form-field">
+            <label htmlFor="matricule">Matriculation Number</label>
+            <input id="matricule" {...register('matricule')} />
+            {errors.matricule && <small>{errors.matricule.message}</small>}
+          </div>
+
           <div className="form-field">
             <label htmlFor="firstName">First Name</label>
             <input id="firstName" {...register('firstName')} />

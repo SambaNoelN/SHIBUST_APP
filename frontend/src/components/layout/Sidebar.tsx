@@ -1,6 +1,7 @@
 
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
+import BrandLogo from '../BrandLogo';
 
 const navigation = [
   { label: 'Dashboard', path: '/', icon: '▦' },
@@ -28,7 +29,7 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div className="brand-logo">S</div>
+        <BrandLogo />
         <div>
           <h2>SHIBUST</h2>
           <span>Management System</span>

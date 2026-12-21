@@ -1,15 +1,16 @@
-import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useState, type FormEvent } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import { useAuth } from '../AuthContext';
+import { useAuth } from "../AuthContext";
+import BrandLogo from "../../../components/BrandLogo";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   if (user) {
@@ -18,14 +19,14 @@ export default function LoginPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    setError('');
+    setError("");
     setSubmitting(true);
 
     try {
-      await login(email.trim(), password);
+      await login(identifier.trim(), password);
       const destination =
-        (location.state as { from?: { pathname?: string } } | null)
-          ?.from?.pathname ?? '/';
+        (location.state as { from?: { pathname?: string } } | null)?.from
+          ?.pathname ?? "/";
       navigate(destination, { replace: true });
     } catch (requestError: unknown) {
       const responseError = requestError as {
@@ -33,7 +34,7 @@ export default function LoginPage() {
       };
       setError(
         responseError.response?.data?.message ??
-          'Unable to sign in. Please try again.',
+          "Unable to sign in. Please try again.",
       );
     } finally {
       setSubmitting(false);
@@ -44,7 +45,7 @@ export default function LoginPage() {
     <main className="login-page">
       <section className="login-card" aria-labelledby="login-title">
         <div className="login-brand">
-          <div className="brand-logo">S</div>
+          <BrandLogo />
           <div>
             <h1 id="login-title">SHIBUST</h1>
             <span> Management System</span>
@@ -62,13 +63,13 @@ export default function LoginPage() {
 
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="form-field">
-            <label htmlFor="email">Email address</label>
+            <label htmlFor="identifier">Email address or matricule</label>
             <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
+              id="identifier"
+              type="text"
+              value={identifier}
+              onChange={(event) => setIdentifier(event.target.value)}
+              autoComplete="username"
               required
             />
           </div>
@@ -91,7 +92,7 @@ export default function LoginPage() {
             type="submit"
             disabled={submitting}
           >
-            {submitting ? 'Signing in...' : 'Sign in'}
+            {submitting ? "Signing in..." : "Sign in"}
           </button>
         </form>
       </section>

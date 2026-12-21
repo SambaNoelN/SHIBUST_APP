@@ -1,4 +1,9 @@
-export type StudentStatus = 'active' | 'suspended' | 'graduated';
+export type StudentStatus =
+  | 'invited'
+  | 'active'
+  | 'suspended'
+  | 'disabled'
+  | 'graduated';
 
 export interface Student {
   id: string;

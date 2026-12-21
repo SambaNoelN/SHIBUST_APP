@@ -1,45 +1,67 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter } from "react-router-dom";
 
-import LoginPage from '../features/auth/pages/LoginPage';
-import DashboardPage from '../features/dashboard/pages/DashboardPage';
-import StudentsPage from '../features/students/pages/StudentsPage';
-import ProtectedRoute from '../features/auth/ProtectedRoute';
-import ResultsPage from '../features/results/pages/ResultsPage';
-import ExaminationsPage from '../features/examinations/pages/ExaminationsPage';
-import SuperAdminPage from '../features/super-admin/pages/SuperAdminPage';
-import StudentProfilePage from '../features/students/pages/StudentProfilePage';
+import LoginPage from "../features/auth/pages/LoginPage";
+import DashboardPage from "../features/dashboard/pages/DashboardPage";
+import StudentsPage from "../features/students/pages/StudentsPage";
+import ProtectedRoute from "../features/auth/ProtectedRoute";
+import ResultsPage from "../features/results/pages/ResultsPage";
+import ExaminationsPage from "../features/examinations/pages/ExaminationsPage";
+import SuperAdminPage from "../features/super-admin/pages/SuperAdminPage";
+import StudentProfilePage from "../features/students/pages/StudentProfilePage";
+import ActivateAccountPage from "../features/auth/pages/ActivateAccountPage";
+import AcademicDirectoryPage from "../features/academic-directory/pages/AcademicDirectoryPage";
 
 export const router = createBrowserRouter([
   {
-    path: '/login',
+    path: "/login",
     element: <LoginPage />,
+  },
+  {
+    path: "/activate",
+    element: <ActivateAccountPage />,
   },
   {
     element: <ProtectedRoute />,
     children: [
       {
-        path: '/',
+        path: "/",
         element: <DashboardPage />,
       },
       {
-        path: '/students',
+        path: "/students",
         element: <StudentsPage />,
       },
       {
-        path: '/profile',
+        path: "/students/:studentId",
         element: <StudentProfilePage />,
       },
       {
-        path: '/results',
+        path: "/profile",
+        element: <StudentProfilePage />,
+      },
+      {
+        path: "/results",
         element: <ResultsPage />,
       },
       {
-        path: '/examinations',
+        path: "/examinations",
         element: <ExaminationsPage />,
       },
       {
-        path: '/super-admin',
+        path: "/super-admin",
         element: <SuperAdminPage />,
+      },
+      {
+        path: "/courses",
+        element: <AcademicDirectoryPage type="courses" />,
+      },
+      {
+        path: "/lecturers",
+        element: <AcademicDirectoryPage type="lecturers" />,
+      },
+      {
+        path: "/departments",
+        element: <AcademicDirectoryPage type="departments" />,
       },
     ],
   },
