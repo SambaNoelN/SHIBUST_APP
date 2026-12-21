@@ -125,6 +125,8 @@ a {
 }
 
 .admin-avatar {
+  position: relative;
+  flex: 0 0 36px;
   width: 36px;
   height: 36px;
   background: #e9a23b;
@@ -133,6 +135,77 @@ a {
   display: grid;
   place-items: center;
   font-weight: 800;
+  overflow: hidden;
+}
+
+.admin-avatar img,
+.profile-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.profile-photo-trigger {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.profile-photo-control {
+  position: relative;
+}
+
+.profile-photo-editor {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(340px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid #e3e8ef;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 16px 42px rgba(20, 33, 61, 0.18);
+}
+
+.profile-photo-editor .form-field {
+  display: grid;
+  gap: 8px;
+}
+
+.profile-photo-editor p {
+  margin: 8px 0 14px;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.profile-photo-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-photo-actions .cancel-button,
+.profile-photo-actions .primary-button {
+  padding: 9px 12px;
+  font-size: 11px;
+}
+
+.profile-photo-editor .login-error {
+  margin: 0 0 12px;
+}
+
+.super-admin-profile-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e3e8ef;
 }
 
 .dashboard-main {
@@ -751,6 +824,8 @@ a {
 }
 
 .profile-avatar {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   width: 64px;

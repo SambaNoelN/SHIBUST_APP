@@ -57,6 +57,13 @@ export default function Sidebar() {
       <div className="sidebar-footer">
         <div className="admin-avatar">
           {user?.email[0]?.toUpperCase() ?? 'A'}
+          {user?.profilePhotoUrl && (
+            <img
+              src={user.profilePhotoUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+            />
+          )}
         </div>
         <div>
           <strong>{user?.email ?? 'System Admin'}</strong>

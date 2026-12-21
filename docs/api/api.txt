@@ -1,7 +1,9 @@
 1. Authentication APIs
 Base route: /auth
 Method	Endpoint	Description	Access
-POST	/auth/login	Login	Public
+POST	/auth/login/student	Student login with matricule and registered phone	Public
+POST	/auth/login/lecturer	Lecturer/staff login with email and registered phone	Public
+POST	/auth/login/super-admin	Super Admin login with email and password	Public
 POST	/auth/logout	Logout	Authenticated
 POST	/auth/refresh	Refresh access token	Refresh session
 GET	/auth/me	Current account	Authenticated
@@ -11,6 +13,7 @@ POST	/auth/reset-password	Reset password	Public with token
 PATCH	/auth/change-password	Change password	Authenticated
 GET	/auth/sessions	List active sessions	Authenticated
 DELETE	/auth/sessions/:id	Revoke a session	Authenticated
+
 2. Super Admin APIs
 Base route: /super-admin
 Method	Endpoint	Description
@@ -29,6 +32,7 @@ PATCH	/super-admin/system-settings	Update system settings
 GET	/super-admin/health	System health overview
 Access: SUPER_ADMIN.
 Suspension durations are positive whole numbers of hours, days or weeks and automatically expire. Archived accounts retain their related records and can be restored. The acting Super Admin and the last active Super Admin cannot be suspended or archived; active sessions are revoked when access is suspended or archived.
+
 3. Administration APIs
 Base route: /admin
 Method	Endpoint	Description
@@ -46,7 +50,9 @@ GET	/admin/reports	Administrative reports
 Access: according to the individual permission policy, primarily SUPER_ADMIN, ADMIN and REGISTRAR.
 
 Student registration creates an invited account. The student activates it with the one-time link, sets a password, then signs in through `/auth/login`. In production, activation links are emailed and are not returned by the registration API. In development without SMTP configuration, the admin receives a copyable activation link.
-At login, all accounts may use their registered email address. Student accounts may also use their unique matricule with the same password.
+Students sign in with their matricule and registered phone number. Lecturers and staff sign in with their registered email and phone number. Only Super Admin accounts sign in with an email address and password. The frontend provides separate sign-in pages for students, lecturers/staff, and Super Admins.
+
+
 4. Student APIs
 Base route: /students
 Method	Endpoint	Description
@@ -79,6 +85,8 @@ GET	/departments/:id/students	Department students
 GET	/departments/:id/lecturers	Department lecturers
 GET	/departments/:id/programmes	Department programmes
 Implemented now: `GET /departments` is a staff-only directory derived from departments currently present in student records. Department create, update, archive and detail routes are planned but not yet available.
+
+
 6. Programme APIs
 Base route: /programmes
 Method	Endpoint	Description
@@ -89,6 +97,8 @@ PATCH	/programmes/:id	Update programme
 DELETE	/programmes/:id	Archive programme
 GET	/programmes/:id/courses	Programme courses
 GET	/programmes/:id/students	Programme students
+
+
 7. Academic session APIs
 Base route: /academic-sessions
 Method	Endpoint	Description
@@ -99,6 +109,7 @@ GET	/academic-sessions/:id	View session
 PATCH	/academic-sessions/:id	Update session
 PATCH	/academic-sessions/:id/activate	Activate session
 PATCH	/academic-sessions/:id/close	Close session
+
 8. Semester APIs
 Base route: /semesters
 Method	Endpoint	Description
@@ -108,6 +119,7 @@ GET	/semesters/:id	View semester
 PATCH	/semesters/:id	Update semester
 PATCH	/semesters/:id/activate	Activate semester
 PATCH	/semesters/:id/close	Close semester
+
 9. Course APIs
 Base route: /courses
 Method	Endpoint	Description
@@ -121,6 +133,7 @@ GET	/courses/:id/lecturers	Assigned lecturers
 POST	/courses/:id/lecturers	Assign lecturer
 DELETE	/courses/:id/lecturers/:lecturerId	Remove lecturer
 Implemented now: `GET /courses` is a staff-only directory derived from examination and published-result records. Course CRUD, enrollment and lecturer-assignment routes are planned but not yet available.
+
 10. Course enrollment APIs
 Base route: /enrollments
 Method	Endpoint	Description
@@ -143,6 +156,7 @@ PATCH	/lecturers/:id	Update lecturer
 PATCH	/lecturers/:id/status	Update account status
 GET	/lecturers/:id/courses	Lecturer courses
 Implemented now: `GET /lecturers` is a staff-only directory of lecturer login accounts. It currently exposes account email and status; lecturer profile editing and course assignment routes are planned but not yet available.
+
 12. Examination APIs
 Base route: /examinations
 Method	Endpoint	Description
@@ -157,6 +171,7 @@ POST	/examinations/:id/submit	Submit marks
 POST	/examinations/:id/approve	Approve marks
 POST	/examinations/:id/reject	Reject submitted marks
 Marks are entered for one level at a time. The request includes the selected `level` and a `marks` array containing each student's `studentId`, `assessmentScore` (CA), and `examinationScore`. Saving one level preserves marks already entered for other levels and leaves the examination in draft.
+
 13. Results APIs
 Base route: /results
 Method	Endpoint	Description
@@ -174,6 +189,7 @@ GET	/results/student/:studentId	Student results
 GET	/results/student/:studentId/lecturers	Lecturers recorded on a student's published results
 GET	/results/course/:courseId	Course results
 GET	/results/analytics	Results analytics
+
 14. GPA and transcript APIs
 Base route: /academic-records
 Method	Endpoint	Description
@@ -185,6 +201,7 @@ GET	/academic-records/student/:studentId/cgpa	Student CGPA
 GET	/academic-records/student/:studentId/transcript	Student transcript
 GPA calculations must use the official SHIBUST grading regulations.
 Publishing a result creates a private in-app notification for that student. The notification links to the matching semester statement; students can preview it and print/save it as a PDF.
+
 15. Finance APIs
 Base route: /finance
 Method	Endpoint	Description
@@ -201,6 +218,7 @@ GET	/finance/invoices/:id	View invoice
 GET	/finance/students/:studentId/balance	Student balance
 GET	/finance/students/:studentId/transactions	Payment history
 GET	/finance/reports	Financial reports
+
 16. Payment APIs
 Base route: /payments
 Method	Endpoint	Description
@@ -214,6 +232,7 @@ POST	/payments/:id/approve	Verify manual payment
 POST	/payments/:id/reject	Reject manual payment
 GET	/payments/:id/receipt	Generate receipt
 Payment initiation and verification must follow the selected provider's integration requirements. We should not trust a payment-success response supplied by the frontend.
+
 17. Timetable APIs
 Base route: /timetables
 Method	Endpoint	Description
@@ -294,6 +313,7 @@ Important database rules:
 - Published results must have a controlled correction process.
 - Sensitive operations must be audited.
 We will also replace the current free-text department and programme fields in the Student schema with proper database references when we implement those modules.
+
 PART 4 — NON-FUNCTIONAL REQUIREMENTS
 These determine whether the system is professional enough for real university operations.
 Area	Requirement

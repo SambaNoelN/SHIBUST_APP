@@ -14,6 +14,7 @@ interface StudentProfile {
   lastName: string;
   middleName: string | null;
   email: string;
+  profilePhotoUrl: string | null;
   gender: string;
   dateOfBirth: string;
   phone: string;
@@ -199,6 +200,13 @@ export default function StudentProfilePage() {
               <section className="profile-hero">
                 <div className="profile-avatar" aria-hidden="true">
                   {initials}
+                  {profile.profilePhotoUrl && (
+                    <img
+                      src={profile.profilePhotoUrl}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
                 </div>
                 <div className="profile-identity">
                   <h2>{fullName}</h2>

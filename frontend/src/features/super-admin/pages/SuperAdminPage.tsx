@@ -14,6 +14,7 @@ interface SuperAdminUser {
   lastLoginAt: string | null;
   suspendedUntil: string | null;
   archivedAt: string | null;
+  profilePhotoUrl?: string | null;
   profile?: {
     id: string;
     matricule: string;
@@ -76,6 +77,7 @@ export default function SuperAdminPage() {
   const [selectedUser, setSelectedUser] = useState<SuperAdminUser | null>(null);
   const [showAddUser, setShowAddUser] = useState(false);
   const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserPhone, setNewUserPhone] = useState("");
   const [newUserRole, setNewUserRole] = useState("LECTURER");
   const [newUserPassword, setNewUserPassword] = useState("");
 
@@ -218,12 +220,14 @@ export default function SuperAdminPage() {
     try {
       await api.post("/super-admin/users", {
         email: newUserEmail,
+        phone: newUserPhone,
         role: newUserRole,
         temporaryPassword: newUserPassword,
       });
       await refreshData();
       setShowAddUser(false);
       setNewUserEmail("");
+      setNewUserPhone("");
       setNewUserPassword("");
       setActionMessage("User account created successfully.");
     } catch (requestError: unknown) {
@@ -299,6 +303,16 @@ export default function SuperAdminPage() {
                       />
                     </label>
                     <label className="form-field">
+                      <span>Phone number</span>
+                      <input
+                        type="tel"
+                        value={newUserPhone}
+                        onChange={(event) => setNewUserPhone(event.target.value)}
+                        maxLength={30}
+                        required
+                      />
+                    </label>
+                    <label className="form-field">
                       <span>Role</span>
                       <select
                         value={newUserRole}
@@ -364,6 +378,14 @@ export default function SuperAdminPage() {
                       <span>USER PROFILE</span>
                       <h2>{selectedUser.email}</h2>
                     </div>
+                    {selectedUser.profilePhotoUrl && (
+                      <img
+                        className="super-admin-profile-photo"
+                        src={selectedUser.profilePhotoUrl}
+                        alt="User profile"
+                        referrerPolicy="no-referrer"
+                      />
+                    )}
                     <button
                       type="button"
                       className="cancel-button"

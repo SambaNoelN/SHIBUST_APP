@@ -13,13 +13,20 @@ interface AuthUser {
   email: string;
   role: string;
   status: string;
+  profilePhotoUrl?: string | null;
 }
+
+type LoginCredentials =
+  | { accountType: "student"; matricule: string; phone: string }
+  | { accountType: "lecturer"; email: string; phone: string }
+  | { accountType: "super-admin"; email: string; password: string };
 
 interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
-  login: (identifier: string, password: string) => Promise<AuthUser>;
+  login: (credentials: LoginCredentials) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  updateProfilePhoto: (profilePhotoUrl: string | null) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -36,9 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     api
-      .get<{ id: string; email: string; role: string; status: string }>(
-        "/auth/me",
-      )
+      .get<AuthUser>("/auth/me")
       .then((response) => setUser(response.data))
       .catch(() => {
         localStorage.removeItem("shibust_access_token");
@@ -48,17 +53,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const login = async (identifier: string, password: string) => {
+  const login = async (credentials: LoginCredentials) => {
+    const { accountType, ...loginFields } = credentials;
     const response = await api.post<{
       accessToken: string;
       refreshToken: string;
       user: AuthUser;
-    }>("/auth/login", { identifier, email: identifier, password });
+    }>(`/auth/login/${accountType}`, loginFields);
 
     localStorage.setItem("shibust_access_token", response.data.accessToken);
     localStorage.setItem("shibust_refresh_token", response.data.refreshToken);
     setUser(response.data.user);
     return response.data.user;
+  };
+
+  const updateProfilePhoto = async (profilePhotoUrl: string | null) => {
+    const response = await api.patch<{ profilePhotoUrl: string | null }>(
+      "/auth/me/profile-photo",
+      { profilePhotoUrl },
+    );
+    setUser((currentUser) =>
+      currentUser
+        ? { ...currentUser, profilePhotoUrl: response.data.profilePhotoUrl }
+        : currentUser,
+    );
   };
 
   const logout = async () => {
@@ -74,7 +92,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, logout, updateProfilePhoto }}
+    >
       {children}
     </AuthContext.Provider>
   );
