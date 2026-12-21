@@ -1,5 +1,6 @@
 
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../features/auth/AuthContext';
 
 const navigation = [
   { label: 'Dashboard', path: '/', icon: '▦' },
@@ -7,11 +8,23 @@ const navigation = [
   { label: 'Lecturers', path: '/lecturers', icon: '♟' },
   { label: 'Departments', path: '/departments', icon: '▤' },
   { label: 'Courses', path: '/courses', icon: '▧' },
+  { label: 'Examinations', path: '/examinations', icon: '◫' },
   { label: 'Results', path: '/results', icon: '▥' },
   { label: 'Finance', path: '/finance', icon: '₣' },
+  { label: 'Super Admin', path: '/super-admin', icon: '⚙' },
 ];
 
 export default function Sidebar() {
+  const { user } = useAuth();
+  const menu =
+    user?.role === 'STUDENT'
+      ? [
+          { label: 'Dashboard', path: '/', icon: '▦' },
+          { label: 'My Profile', path: '/profile', icon: '♙' },
+          { label: 'Results', path: '/results', icon: '▥' },
+        ]
+      : navigation;
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -25,7 +38,7 @@ export default function Sidebar() {
       <div className="sidebar-section">MAIN MENU</div>
 
       <nav className="sidebar-nav">
-        {navigation.map((item) => (
+        {menu.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
@@ -41,10 +54,12 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebar-footer">
-        <div className="admin-avatar">A</div>
+        <div className="admin-avatar">
+          {user?.email[0]?.toUpperCase() ?? 'A'}
+        </div>
         <div>
-          <strong>System Admin</strong>
-          <span>Administrator</span>
+          <strong>{user?.email ?? 'System Admin'}</strong>
+          <span>{user?.role?.replaceAll('_', ' ') ?? 'Administrator'}</span>
         </div>
       </div>
     </aside>

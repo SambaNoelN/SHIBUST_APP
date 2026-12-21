@@ -1,0 +1,309 @@
+1. Authentication APIs
+Base route: /auth
+Method	Endpoint	Description	Access
+POST	/auth/login	Login	Public
+POST	/auth/logout	Logout	Authenticated
+POST	/auth/refresh	Refresh access token	Refresh session
+GET	/auth/me	Current account	Authenticated
+POST	/auth/activate	Activate account	Public with token
+POST	/auth/forgot-password	Request password reset	Public
+POST	/auth/reset-password	Reset password	Public with token
+PATCH	/auth/change-password	Change password	Authenticated
+GET	/auth/sessions	List active sessions	Authenticated
+DELETE	/auth/sessions/:id	Revoke a session	Authenticated
+2. Super Admin APIs
+Base route: /super-admin
+Method	Endpoint	Description
+GET	/super-admin/dashboard	System overview
+GET	/super-admin/users	List all users
+GET	/super-admin/users/:id	View user
+PATCH	/super-admin/users/:id/role	Change user role
+PATCH	/super-admin/users/:id/status	Change account status
+POST	/super-admin/users/:id/reset-password	Initiate password reset
+GET	/super-admin/audit-logs	View audit logs
+GET	/super-admin/system-settings	View system settings
+PATCH	/super-admin/system-settings	Update system settings
+GET	/super-admin/health	System health overview
+Access: SUPER_ADMIN.
+3. Administration APIs
+Base route: /admin
+Method	Endpoint	Description
+GET	/admin/dashboard	Administrative dashboard
+GET	/admin/overview	University statistics
+GET	/admin/users	List accounts
+POST	/admin/students	Register student
+POST	/admin/lecturers	Register lecturer
+POST	/admin/staff	Register administrative staff
+GET	/admin/activity	Recent administrative activity
+POST	/admin/students/import	Import student records
+GET	/admin/students/import/template	Download import template
+GET	/admin/reports	Administrative reports
+Access: according to the individual permission policy, primarily SUPER_ADMIN, ADMIN and REGISTRAR.
+4. Student APIs
+Base route: /students
+Method	Endpoint	Description
+GET	/students/me	View own profile
+PATCH	/students/me	Request profile correction
+GET	/students/me/courses	View enrolled courses
+GET	/students/me/results	View results
+GET	/students/me/fees	View fee information
+GET	/students/me/payments	View payment history
+GET	/students/me/timetable	View timetable
+GET	/students/me/transcript	View transcript
+GET	/students	List students
+GET	/students/:id	View student record
+PATCH	/students/:id	Update student record
+PATCH	/students/:id/status	Change enrollment status
+GET	/students/:id/academic-history	View academic history
+Access:
+- Students: their own records.
+- Admin/Registrar: authorized student-management operations.
+- HOD: students within authorized department, subject to permissions.
+5. Department APIs
+Base route: /departments
+Method	Endpoint	Description
+POST	/departments	Create department
+GET	/departments	List departments
+GET	/departments/:id	View department
+PATCH	/departments/:id	Update department
+DELETE	/departments/:id	Archive department
+GET	/departments/:id/students	Department students
+GET	/departments/:id/lecturers	Department lecturers
+GET	/departments/:id/programmes	Department programmes
+6. Programme APIs
+Base route: /programmes
+Method	Endpoint	Description
+POST	/programmes	Create programme
+GET	/programmes	List programmes
+GET	/programmes/:id	View programme
+PATCH	/programmes/:id	Update programme
+DELETE	/programmes/:id	Archive programme
+GET	/programmes/:id/courses	Programme courses
+GET	/programmes/:id/students	Programme students
+7. Academic session APIs
+Base route: /academic-sessions
+Method	Endpoint	Description
+POST	/academic-sessions	Create session
+GET	/academic-sessions	List sessions
+GET	/academic-sessions/current	Current session
+GET	/academic-sessions/:id	View session
+PATCH	/academic-sessions/:id	Update session
+PATCH	/academic-sessions/:id/activate	Activate session
+PATCH	/academic-sessions/:id/close	Close session
+8. Semester APIs
+Base route: /semesters
+Method	Endpoint	Description
+POST	/semesters	Create semester
+GET	/semesters	List semesters
+GET	/semesters/:id	View semester
+PATCH	/semesters/:id	Update semester
+PATCH	/semesters/:id/activate	Activate semester
+PATCH	/semesters/:id/close	Close semester
+9. Course APIs
+Base route: /courses
+Method	Endpoint	Description
+POST	/courses	Create course
+GET	/courses	List courses
+GET	/courses/:id	View course
+PATCH	/courses/:id	Update course
+DELETE	/courses/:id	Archive course
+GET	/courses/:id/students	Enrolled students
+GET	/courses/:id/lecturers	Assigned lecturers
+POST	/courses/:id/lecturers	Assign lecturer
+DELETE	/courses/:id/lecturers/:lecturerId	Remove lecturer
+10. Course enrollment APIs
+Base route: /enrollments
+Method	Endpoint	Description
+POST	/enrollments	Enroll student
+GET	/enrollments	List enrollments
+GET	/enrollments/:id	View enrollment
+PATCH	/enrollments/:id	Update enrollment
+POST	/enrollments/bulk	Bulk enrollment
+GET	/enrollments/student/:studentId	Student enrollments
+GET	/enrollments/course/:courseId	Course enrollments
+11. Lecturer APIs
+Base route: /lecturers
+Method	Endpoint	Description
+GET	/lecturers/me	Lecturer profile
+PATCH	/lecturers/me	Request profile correction
+GET	/lecturers/me/courses	Assigned courses
+GET	/lecturers	List lecturers
+GET	/lecturers/:id	View lecturer
+PATCH	/lecturers/:id	Update lecturer
+PATCH	/lecturers/:id/status	Update account status
+GET	/lecturers/:id/courses	Lecturer courses
+12. Examination APIs
+Base route: /examinations
+Method	Endpoint	Description
+POST	/examinations	Create examination
+GET	/examinations	List examinations
+GET	/examinations/:id	View examination
+PATCH	/examinations/:id	Update examination
+POST	/examinations/:id/marks	Enter marks
+GET	/examinations/:id/marks	View marks
+POST	/examinations/:id/submit	Submit marks
+POST	/examinations/:id/approve	Approve marks
+POST	/examinations/:id/reject	Reject submitted marks
+13. Results APIs
+Base route: /results
+Method	Endpoint	Description
+GET	/results/me	Student's own results
+GET	/results	List results
+GET	/results/:id	View result
+POST	/results	Create result record
+PATCH	/results/:id	Request authorized correction
+POST	/results/:id/submit	Submit result
+POST	/results/:id/approve	Approve result
+POST	/results/:id/publish	Publish result
+POST	/results/:id/withhold	Withhold result
+GET	/results/student/:studentId	Student results
+GET	/results/course/:courseId	Course results
+GET	/results/analytics	Results analytics
+14. GPA and transcript APIs
+Base route: /academic-records
+Method	Endpoint	Description
+GET	/academic-records/me/gpa	Own GPA
+GET	/academic-records/me/cgpa	Own CGPA
+GET	/academic-records/me/transcript	Own transcript
+GET	/academic-records/student/:studentId/gpa	Student GPA
+GET	/academic-records/student/:studentId/cgpa	Student CGPA
+GET	/academic-records/student/:studentId/transcript	Student transcript
+GPA calculations must use the official SHIBUST grading regulations.
+15. Finance APIs
+Base route: /finance
+Method	Endpoint	Description
+GET	/finance/dashboard	Finance dashboard
+POST	/finance/fee-categories	Create fee category
+GET	/finance/fee-categories	List fee categories
+PATCH	/finance/fee-categories/:id	Update category
+POST	/finance/fee-structures	Create fee structure
+GET	/finance/fee-structures	List fee structures
+PATCH	/finance/fee-structures/:id	Update fee structure
+POST	/finance/invoices	Generate invoice
+GET	/finance/invoices	List invoices
+GET	/finance/invoices/:id	View invoice
+GET	/finance/students/:studentId/balance	Student balance
+GET	/finance/students/:studentId/transactions	Payment history
+GET	/finance/reports	Financial reports
+16. Payment APIs
+Base route: /payments
+Method	Endpoint	Description
+POST	/payments/initiate	Start online payment
+POST	/payments/verify	Verify payment
+POST	/payments/webhooks/:provider	Receive provider webhook
+POST	/payments/manual	Record manual payment
+GET	/payments	List payments
+GET	/payments/:id	View payment
+POST	/payments/:id/approve	Verify manual payment
+POST	/payments/:id/reject	Reject manual payment
+GET	/payments/:id/receipt	Generate receipt
+Payment initiation and verification must follow the selected provider's integration requirements. We should not trust a payment-success response supplied by the frontend.
+17. Timetable APIs
+Base route: /timetables
+Method	Endpoint	Description
+POST	/timetables	Create timetable
+GET	/timetables	List timetables
+GET	/timetables/:id	View timetable
+PATCH	/timetables/:id	Update timetable
+GET	/timetables/student/me	Student timetable
+GET	/timetables/lecturer/me	Lecturer timetable
+GET	/timetables/department/:id	Department timetable
+18. Attendance APIs
+Base route: /attendance
+Method	Endpoint	Description
+POST	/attendance/sessions	Create attendance session
+GET	/attendance/sessions	List sessions
+POST	/attendance/records	Record attendance
+GET	/attendance/course/:courseId	Course attendance
+GET	/attendance/student/:studentId	Student attendance
+PATCH	/attendance/records/:id	Correct attendance record
+19. Notifications APIs
+Base route: /notifications
+Method	Endpoint	Description
+GET	/notifications	List notifications
+GET	/notifications/unread-count	Unread count
+PATCH	/notifications/:id/read	Mark as read
+PATCH	/notifications/read-all	Mark all as read
+DELETE	/notifications/:id	Delete notification
+20. Document APIs
+Base route: /documents
+Method	Endpoint	Description
+POST	/documents/upload	Upload document
+GET	/documents	List accessible documents
+GET	/documents/:id	View document metadata
+GET	/documents/:id/download	Download document
+DELETE	/documents/:id	Delete or archive document
+Documents should have permission checks, file type restrictions, size limits and secure storage.
+PART 3 — DATABASE REQUIREMENTS
+We will use MongoDB with Mongoose.
+
+These are the main collections we should plan for:
+Collection	Purpose
+users	Login accounts and roles
+students	Student information
+lecturers	Lecturer information
+staff	Administrative staff
+departments	Academic departments
+programmes	Academic programmes
+academicSessions	Academic sessions
+semesters	Semesters
+courses	Course definitions
+courseAssignments	Lecturer-course allocations
+enrollments	Student course registrations
+examinations	Examination records
+assessments	Continuous assessment records
+results	Student results
+gradingScales	Approved grading rules
+academicRecords	GPA and CGPA snapshots/history
+feeCategories	Types of fees
+feeStructures	Programme/session fees
+invoices	Student invoices
+payments	Payment transactions
+paymentReceipts	Payment receipts
+timetables	Timetable records
+attendanceSessions	Attendance sessions
+attendanceRecords	Attendance records
+notifications	User notifications
+documents	Uploaded documents
+auditLogs	Administrative activity
+refreshSessions	Refresh-token sessions
+invitations	Account activation invitations
+Important database rules:
+- Matriculation numbers must be unique.
+- Email addresses must be unique.
+- Course codes must be unique under the applicable academic structure.
+- Payment transaction references must be unique.
+- A student must not be enrolled twice in the same course offering.
+- Academic records must retain their historical context.
+- Published results must have a controlled correction process.
+- Sensitive operations must be audited.
+We will also replace the current free-text department and programme fields in the Student schema with proper database references when we implement those modules.
+PART 4 — NON-FUNCTIONAL REQUIREMENTS
+These determine whether the system is professional enough for real university operations.
+Area	Requirement
+Security	Backend authorization and secure authentication
+Performance	Pagination, database indexing and efficient queries
+Availability	Reliable deployment and recovery
+Scalability	Modular architecture and efficient database design
+Maintainability	Feature-based modules and clean code
+Usability	Responsive dashboards and accessible interfaces
+Data integrity	Validation and database constraints
+Privacy	Users access only authorized information
+Backup	Scheduled database backups
+Auditability	Record sensitive administrative actions
+Reliability	Transactional operations where supported
+Testing	Unit, integration and end-to-end tests
+Security requirements
+We should implement:
+1. Argon2id password hashing.
+2. Short-lived access tokens.
+3. Rotating refresh tokens.
+4. Secure cookies and CSRF protection where applicable.
+5. Rate limiting on authentication endpoints.
+6. DTO validation.
+7. RBAC and resource-level authorization.
+8. Audit logging.
+9. Secure file uploads.
+10. HTTPS in production.
+11. Environment-based secrets.
+12. Database backups and restoration testing.
