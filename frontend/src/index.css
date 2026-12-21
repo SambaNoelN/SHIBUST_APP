@@ -1395,34 +1395,157 @@ a {
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 15% 15%, #fff3df 0, transparent 24rem), #f5f7fb;
+    linear-gradient(135deg, rgba(11, 31, 71, 0.94), rgba(18, 49, 92, 0.82)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.05) 0,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 22px
+    ),
+    #102e5a;
+}
+
+.login-shell {
+  width: min(980px, 100%);
+  min-height: 620px;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  overflow: hidden;
+  background: white;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(5, 18, 43, 0.38);
+}
+
+.login-school-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 52px;
+  color: white;
+  background:
+    linear-gradient(145deg, rgba(17, 47, 94, 0.96), rgba(38, 83, 97, 0.9)),
+    url("/shibust-logo.jpeg") center / cover no-repeat;
+}
+
+.login-school-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 320px;
+  height: 320px;
+  right: -150px;
+  bottom: -150px;
+  border: 1px solid rgba(245, 183, 69, 0.35);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 38px rgba(245, 183, 69, 0.07),
+    0 0 0 76px rgba(245, 183, 69, 0.04);
+}
+
+.login-school-pattern {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  opacity: 0.14;
+  background:
+    linear-gradient(30deg, transparent 49.5%, white 49.5%, white 50.5%, transparent 50.5%)
+      0 0 / 54px 54px,
+    linear-gradient(-30deg, transparent 49.5%, white 49.5%, white 50.5%, transparent 50.5%)
+      0 0 / 54px 54px;
+}
+
+.login-school-content {
+  position: relative;
+  z-index: 1;
+  margin: auto 0;
+}
+
+.brand-logo-image.login-school-logo {
+  width: 104px;
+  height: 104px;
+  margin-bottom: 28px;
+  border: 5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 14px 34px rgba(7, 20, 47, 0.28);
+  object-fit: cover;
+}
+
+.login-school-kicker {
+  margin: 0 0 10px;
+  color: #f4c96d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.login-school-content h1 {
+  max-width: 430px;
+  margin: 0;
+  color: white;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.05;
+}
+
+.login-school-tagline {
+  margin: 18px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.login-school-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 11px;
+}
+
+.login-school-footer span:first-child {
+  color: #f4c96d;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .login-card {
-  width: min(420px, 100%);
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: white;
-  border: 1px solid #e9edf3;
-  border-radius: 14px;
-  padding: 34px;
-  box-shadow: 0 18px 50px rgba(20, 33, 61, 0.08);
+  border: 0;
+  border-radius: 0;
+  padding: clamp(38px, 6vw, 66px);
+  box-shadow: none;
 }
 
 .login-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 32px;
+  margin-bottom: 30px;
 }
 
 .login-brand h1 {
-  font-size: 18px;
+  margin: 0;
+  color: #172033;
+  font-size: 29px;
 }
 
 .login-brand span {
   display: block;
   color: #8993a5;
-  font-size: 11px;
-  margin-top: 3px;
+  font-size: 13px;
+  margin-top: 7px;
 }
 
 .login-card > h2 {
@@ -1448,7 +1571,43 @@ a {
 
 .login-submit:disabled {
   opacity: 0.65;
-  cursor: wait;
+}
+
+@media (max-width: 760px) {
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-shell {
+    max-width: 520px;
+    min-height: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .login-school-panel {
+    min-height: 230px;
+    padding: 28px;
+  }
+
+  .brand-logo-image.login-school-logo {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 14px;
+  }
+
+  .login-school-content h1 {
+    max-width: 320px;
+    font-size: 30px;
+  }
+
+  .login-school-tagline,
+  .login-school-footer {
+    display: none;
+  }
+
+  .login-card {
+    padding: 34px 28px 38px;
+  }
 }
 
 .login-error {

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import Sidebar from "../../../components/layout/Sidebar";
 import Topbar from "../../../components/layout/Topbar";
@@ -14,6 +14,21 @@ interface SuperAdminUser {
   lastLoginAt: string | null;
   suspendedUntil: string | null;
   archivedAt: string | null;
+  profile?: {
+    id: string;
+    matricule: string;
+    firstName: string;
+    middleName: string | null;
+    lastName: string;
+    gender: string;
+    dateOfBirth: string;
+    phone: string;
+    department: string;
+    programme: string;
+    level: string;
+    admissionYear: number;
+    isCurrentlyEnrolled: boolean;
+  } | null;
 }
 
 interface DashboardData {
@@ -58,6 +73,11 @@ export default function SuperAdminPage() {
   const [duration, setDuration] = useState("1");
   const [unit, setUnit] = useState<SuspensionUnit>("days");
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
+  const [selectedUser, setSelectedUser] = useState<SuperAdminUser | null>(null);
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserRole, setNewUserRole] = useState("LECTURER");
+  const [newUserPassword, setNewUserPassword] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -125,10 +145,10 @@ export default function SuperAdminPage() {
     }
   };
 
-  const handleArchive = async (target: SuperAdminUser) => {
+  const handleDelete = async (target: SuperAdminUser) => {
     if (
       !window.confirm(
-        `Archive ${target.email}? They will lose access, but their academic and audit records will be preserved.`,
+        `Permanently delete ${target.email}? This will also remove linked student records and cannot be undone.`,
       )
     ) {
       return;
@@ -140,7 +160,8 @@ export default function SuperAdminPage() {
     try {
       await api.delete(`/super-admin/users/${target.id}`);
       await refreshData();
-      setActionMessage(`${target.email} has been archived.`);
+      setActionMessage(`${target.email} has been permanently deleted.`);
+      if (selectedUser?.id === target.id) setSelectedUser(null);
     } catch (requestError: unknown) {
       displayActionError(requestError, "Unable to archive this account.");
     } finally {
@@ -177,6 +198,41 @@ export default function SuperAdminPage() {
     }
   };
 
+  const handleViewProfile = async (target: SuperAdminUser) => {
+    try {
+      const response = await api.get<{ user: SuperAdminUser }>(
+        `/super-admin/users/${target.id}`,
+      );
+      setSelectedUser(response.data.user);
+      setActionError("");
+    } catch (requestError: unknown) {
+      displayActionError(requestError, "Unable to load this user profile.");
+    }
+  };
+
+  const handleAddUser = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusyUserId("new");
+    setActionError("");
+    setActionMessage("");
+    try {
+      await api.post("/super-admin/users", {
+        email: newUserEmail,
+        role: newUserRole,
+        temporaryPassword: newUserPassword,
+      });
+      await refreshData();
+      setShowAddUser(false);
+      setNewUserEmail("");
+      setNewUserPassword("");
+      setActionMessage("User account created successfully.");
+    } catch (requestError: unknown) {
+      displayActionError(requestError, "Unable to create this user.");
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -190,6 +246,13 @@ export default function SuperAdminPage() {
               <h1>Super Admin</h1>
               <p>Manage users, account access and system health.</p>
             </div>
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => setShowAddUser(true)}
+            >
+              + Add User
+            </button>
           </section>
 
           {loading ? (
@@ -219,6 +282,66 @@ export default function SuperAdminPage() {
                 </p>
               )}
 
+              {showAddUser && (
+                <section className="student-panel">
+                  <div className="panel-heading">
+                    <h3>Add System User</h3>
+                    <span>Create an active account and give it a system role.</span>
+                  </div>
+                  <form className="form-grid" onSubmit={handleAddUser}>
+                    <label className="form-field">
+                      <span>Email address</span>
+                      <input
+                        type="email"
+                        value={newUserEmail}
+                        onChange={(event) => setNewUserEmail(event.target.value)}
+                        required
+                      />
+                    </label>
+                    <label className="form-field">
+                      <span>Role</span>
+                      <select
+                        value={newUserRole}
+                        onChange={(event) => setNewUserRole(event.target.value)}
+                      >
+                        <option value="LECTURER">Lecturer</option>
+                        <option value="HOD">HOD</option>
+                        <option value="REGISTRAR">Registrar</option>
+                        <option value="ADMIN">Admin</option>
+                        <option value="FINANCE">Finance</option>
+                        <option value="STUDENT">Student</option>
+                      </select>
+                    </label>
+                    <label className="form-field">
+                      <span>Temporary password</span>
+                      <input
+                        type="password"
+                        minLength={8}
+                        value={newUserPassword}
+                        onChange={(event) => setNewUserPassword(event.target.value)}
+                        required
+                      />
+                    </label>
+                    <div className="form-actions">
+                      <button
+                        className="cancel-button"
+                        type="button"
+                        onClick={() => setShowAddUser(false)}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        className="primary-button"
+                        type="submit"
+                        disabled={busyUserId === "new"}
+                      >
+                        Add User
+                      </button>
+                    </div>
+                  </form>
+                </section>
+              )}
+
               <section className="student-summary results-summary">
                 <div>
                   <span>Total Users</span>
@@ -233,6 +356,44 @@ export default function SuperAdminPage() {
                   <strong>{dashboard?.activeSessions ?? 0}</strong>
                 </div>
               </section>
+
+              {selectedUser && (
+                <section className="student-panel profile-section">
+                  <div className="profile-section-heading">
+                    <div>
+                      <span>USER PROFILE</span>
+                      <h2>{selectedUser.email}</h2>
+                    </div>
+                    <button
+                      type="button"
+                      className="cancel-button"
+                      onClick={() => setSelectedUser(null)}
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <dl className="profile-details">
+                    <div><dt>Role</dt><dd>{selectedUser.role}</dd></div>
+                    <div><dt>Account Status</dt><dd>{selectedUser.status}</dd></div>
+                    <div>
+                      <dt>Last Login</dt>
+                      <dd>{selectedUser.lastLoginAt ? new Date(selectedUser.lastLoginAt).toLocaleString() : "Never"}</dd>
+                    </div>
+                    {selectedUser.profile ? (
+                      <>
+                        <div><dt>Matricule</dt><dd>{selectedUser.profile.matricule}</dd></div>
+                        <div><dt>Name</dt><dd>{[selectedUser.profile.firstName, selectedUser.profile.middleName, selectedUser.profile.lastName].filter(Boolean).join(" ")}</dd></div>
+                        <div><dt>Department</dt><dd>{selectedUser.profile.department}</dd></div>
+                        <div><dt>Programme</dt><dd>{selectedUser.profile.programme}</dd></div>
+                        <div><dt>Level</dt><dd>{selectedUser.profile.level.replaceAll("_", " ")}</dd></div>
+                        <div><dt>Phone</dt><dd>{selectedUser.profile.phone}</dd></div>
+                      </>
+                    ) : (
+                      <div><dt>Profile</dt><dd>Account profile; no linked student record</dd></div>
+                    )}
+                  </dl>
+                </section>
+              )}
 
               <section className="student-panel">
                 <div className="panel-heading">
@@ -290,7 +451,16 @@ export default function SuperAdminPage() {
                             </td>
                             <td className="super-admin-actions">
                               {isCurrentUser ? (
-                                <span>Current account</span>
+                                <div className="user-action-buttons">
+                                  <button
+                                    className="user-action-button secondary"
+                                    type="button"
+                                    onClick={() => void handleViewProfile(target)}
+                                  >
+                                    View
+                                  </button>
+                                  <span>Current account</span>
+                                </div>
                               ) : (
                                 <>
                                   {suspendingUserId === target.id &&
@@ -357,6 +527,13 @@ export default function SuperAdminPage() {
                                     </form>
                                   ) : (
                                     <div className="user-action-buttons">
+                                      <button
+                                        className="user-action-button secondary"
+                                        type="button"
+                                        onClick={() => void handleViewProfile(target)}
+                                      >
+                                        View
+                                      </button>
                                       {!isArchived && (
                                         <>
                                           <button
@@ -388,25 +565,35 @@ export default function SuperAdminPage() {
                                             className="user-action-button danger"
                                             type="button"
                                             onClick={() =>
-                                              void handleArchive(target)
+                                              void handleDelete(target)
                                             }
                                             disabled={busyUserId === target.id}
                                           >
-                                            Archive
+                                            Delete
                                           </button>
                                         </>
                                       )}
                                       {isArchived && (
-                                        <button
-                                          className="user-action-button secondary"
-                                          type="button"
-                                          onClick={() =>
-                                            void handleRestore(target)
-                                          }
-                                          disabled={busyUserId === target.id}
-                                        >
-                                          Restore account
-                                        </button>
+                                        <>
+                                          <button
+                                            className="user-action-button secondary"
+                                            type="button"
+                                            onClick={() =>
+                                              void handleRestore(target)
+                                            }
+                                            disabled={busyUserId === target.id}
+                                          >
+                                            Restore account
+                                          </button>
+                                          <button
+                                            className="user-action-button danger"
+                                            type="button"
+                                            onClick={() => void handleDelete(target)}
+                                            disabled={busyUserId === target.id}
+                                          >
+                                            Delete
+                                          </button>
+                                        </>
                                       )}
                                     </div>
                                   )}

@@ -218,6 +218,37 @@ export default function ResultsPage() {
     setStatementOpen(true);
   };
 
+  const downloadSemesterCsv = () => {
+    if (!selectedPeriod) return;
+
+    const escapeCsv = (value: string | number) =>
+      `"${String(value).replaceAll('"', '""')}"`;
+    const rows = [
+      ['Course Code', 'Course Title', 'Credit Units', 'Assessment', 'Exam', 'Total', 'Grade'],
+      ...selectedPeriod.results.map((result) => [
+        result.courseCode,
+        result.courseTitle,
+        result.creditUnits,
+        result.assessmentScore,
+        result.examinationScore,
+        result.totalScore,
+        result.grade,
+      ]),
+    ];
+    const csv = rows
+      .map((row) => row.map((value) => escapeCsv(value)).join(','))
+      .join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `result-${studentProfile?.matricule ?? 'student'}-${selectedPeriod.academicYear.replaceAll('/', '-')}-${selectedPeriod.semester.replaceAll(' ', '-')}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -324,6 +355,13 @@ export default function ResultsPage() {
                     onClick={() => setStatementOpen(false)}
                   >
                     Close Preview
+                  </button>
+                  <button
+                    className="cancel-button"
+                    type="button"
+                    onClick={downloadSemesterCsv}
+                  >
+                    Download CSV
                   </button>
                   <button
                     className="primary-button"

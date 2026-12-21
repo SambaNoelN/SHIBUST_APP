@@ -3,9 +3,10 @@ import type { Student } from '../types/student.types';
 
 interface StudentTableProps {
   students: Student[];
+  onDelete?: (student: Student) => void;
 }
 
-export default function StudentTable({ students }: StudentTableProps) {
+export default function StudentTable({ students, onDelete }: StudentTableProps) {
   if (students.length === 0) {
     return (
       <div className="empty-state">
@@ -54,6 +55,16 @@ export default function StudentTable({ students }: StudentTableProps) {
                 >
                   View
                 </Link>
+                {onDelete && (
+                  <button
+                    className="user-action-button danger"
+                    type="button"
+                    style={{ marginLeft: 8 }}
+                    onClick={() => onDelete(student)}
+                  >
+                    Delete
+                  </button>
+                )}
               </td>
             </tr>
           ))}

@@ -43,58 +43,74 @@ export default function LoginPage() {
 
   return (
     <main className="login-page">
-      <section className="login-card" aria-labelledby="login-title">
-        <div className="login-brand">
-          <BrandLogo />
-          <div>
-            <h1 id="login-title">SHIBUST</h1>
-            <span> Management System</span>
+      <section className="login-shell" aria-label="SHIBUST sign in">
+        <aside className="login-school-panel">
+          <div className="login-school-pattern" aria-hidden="true" />
+          <div className="login-school-content">
+            <BrandLogo className="login-school-logo" />
+            <p className="login-school-kicker">SOLIDARITY HIGHER INSTITUTION</p>
+            <h1>Of Business Science and Technology</h1>
+            <p className="login-school-tagline">
+              Igniting Minds · Inspiring Future
+            </p>
           </div>
-        </div>
-
-        <h2>Welcome back</h2>
-        <p className="login-subtitle">Sign in to your account</p>
-
-        {error && (
-          <div className="login-error" role="alert">
-            {error}
+          <div className="login-school-footer">
+            <span>Student Portal</span>
+            <span>Profiles · Results · Academic Records</span>
           </div>
-        )}
+        </aside>
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          <div className="form-field">
-            <label htmlFor="identifier">Email address or matricule</label>
-            <input
-              id="identifier"
-              type="text"
-              value={identifier}
-              onChange={(event) => setIdentifier(event.target.value)}
-              autoComplete="username"
-              required
-            />
+        <section className="login-card" aria-labelledby="login-title">
+          <div className="login-brand">
+            <div>
+              <h1 id="login-title">Welcome back</h1>
+              <span>Sign in to your SHIBUST account</span>
+            </div>
           </div>
 
-          <div className="form-field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              minLength={8}
-              required
-            />
-          </div>
+          {error && (
+            <div className="login-error" role="alert">
+              {error}
+            </div>
+          )}
 
-          <button
-            className="primary-button login-submit"
-            type="submit"
-            disabled={submitting}
-          >
-            {submitting ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
+          <form className="login-form" onSubmit={handleSubmit}>
+            <div className="form-field">
+              <label htmlFor="identifier">Email address or matricule</label>
+              <input
+                id="identifier"
+                type="text"
+                value={identifier}
+                onChange={(event) => setIdentifier(event.target.value)}
+                autoComplete="username"
+                placeholder="Enter your email or matricule"
+                required
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                minLength={8}
+                required
+              />
+            </div>
+
+            <button
+              className="primary-button login-submit"
+              type="submit"
+              disabled={submitting}
+            >
+              {submitting ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+        </section>
       </section>
     </main>
   );

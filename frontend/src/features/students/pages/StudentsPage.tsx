@@ -49,6 +49,25 @@ export default function StudentsPage() {
   const canManage = ['SUPER_ADMIN', 'ADMIN', 'REGISTRAR'].includes(
     user?.role ?? '',
   );
+  const canDelete = user?.role === 'SUPER_ADMIN';
+
+  const handleDeleteStudent = async (student: Student) => {
+    if (
+      !window.confirm(
+        `Permanently delete ${student.firstName} ${student.lastName} (${student.matricule})? This removes their account and academic records.`,
+      )
+    ) {
+      return;
+    }
+    try {
+      await api.delete(`/super-admin/students/${student.id}`);
+      setStudentList((previous) =>
+        previous.filter((item) => item.id !== student.id),
+      );
+    } catch {
+      setPageError('Unable to delete this student');
+    }
+  };
 
   const loadStudents = () => {
     api
@@ -281,7 +300,10 @@ export default function StudentsPage() {
             ) : pageError ? (
               <div className="login-error" role="alert">{pageError}</div>
             ) : (
-              <StudentTable students={filteredStudents} />
+              <StudentTable
+                students={filteredStudents}
+                onDelete={canDelete ? handleDeleteStudent : undefined}
+              />
             )}
 
             <div className="table-footer">

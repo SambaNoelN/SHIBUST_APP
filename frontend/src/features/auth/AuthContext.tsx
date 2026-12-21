@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accessToken: string;
       refreshToken: string;
       user: AuthUser;
-    }>("/auth/login", { email: identifier, password });
+    }>("/auth/login", { identifier, email: identifier, password });
 
     localStorage.setItem("shibust_access_token", response.data.accessToken);
     localStorage.setItem("shibust_refresh_token", response.data.refreshToken);
